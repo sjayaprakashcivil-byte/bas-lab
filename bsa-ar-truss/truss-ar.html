@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warren Truss AR – BSA Lab</title>
+<!-- BSA Lab · Unit I · Analysis of perfect frames (CE404PC)
+     Department of Civil Engineering, MGIT, Hyderabad. Prepared by S.Jayaprakash Narayana.
+     Host this folder on HTTPS (Netlify works). The camera does not open from a file:// address. -->
+<script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+<script src="truss-core.js"></script>
+<style>
+  :root { --ink:#eef2f6; --muted:#a9b3bf; --panel:rgba(18,22,28,0.86); --line:rgba(255,255,255,0.14);
+          --accent:#f2b705; --t:#4f8df0; --c:#f0634f; --z:#a0a8b2; --p:#32b56a; --r:#9b74e8;
+          --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html, body { margin:0; height:100%; overflow:hidden; font-family:var(--font); }
+  .hud { position:fixed; z-index:20; left:0; right:0; color:var(--ink); pointer-events:none; }
+  .top { top:0; padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px, env(safe-area-inset-right,0px)) 0 max(12px, env(safe-area-inset-left,0px)); display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .brand { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:12px; line-height:1.3; }
+  .brand b { display:block; font-size:13px; letter-spacing:.02em; }
+  .track { background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:12px; display:flex; align-items:center; gap:6px; }
+  .track i { width:8px; height:8px; border-radius:50%; background:#e0a400; display:inline-block; }
+  .track.on i { background:#32b56a; }
+  .bottom { bottom:0; padding:0 max(10px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(10px, env(safe-area-inset-left,0px)); }
+  .panel { pointer-events:auto; background:var(--panel); border:1px solid var(--line); border-radius:14px; max-width:560px; margin:0 auto; max-height:52vh; overflow:auto; padding:10px 12px 12px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .panel.min .tc-body { display:none; }
+  .ph { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+  .ph strong { font-size:13px; }
+  .ph button { pointer-events:auto; background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:5px 10px; font:inherit; font-size:12px; }
+
+  /* shared panel styles */
+  .tc-status { font-size:12px; line-height:1.4; padding:7px 9px; border-radius:8px; margin-bottom:8px; }
+  .tc-status.ok { background:rgba(50,181,106,0.16); color:#bff0d3; }
+  .tc-status.bad { background:rgba(240,99,79,0.2); color:#ffd2ca; }
+  .tc-row { display:grid; gap:5px; margin:8px 0; }
+  .tc-lab { font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .chips, .segs { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip, .seg { font:inherit; font-size:13px; font-weight:600; color:var(--ink); background:rgba(255,255,255,0.06); border:1px solid var(--line); border-radius:8px; padding:7px 12px; min-width:40px; cursor:pointer; }
+  .seg { font-weight:500; }
+  .chip[aria-pressed="true"], .seg[aria-pressed="true"] { background:var(--accent); color:#1b1600; border-color:var(--accent); }
+  .tc-slider { display:flex; align-items:center; gap:10px; }
+  .tc-slider input { flex:1; accent-color:var(--accent); }
+  .tc-slider output { font-size:12px; font-variant-numeric:tabular-nums; min-width:116px; text-align:right; }
+  select { font:inherit; font-size:13px; color:var(--ink); background:rgba(255,255,255,0.06); border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
+  select option { color:#111; }
+  .tc-fbd { background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:10px; padding:6px; }
+  .tc-fbd svg { width:100%; max-width:300px; display:block; margin:0 auto; }
+  .tc-sum { text-align:center; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; padding:2px 0 4px; }
+  .stub { stroke:var(--z); stroke-width:6; stroke-linecap:round; opacity:.35; }
+  .stub.gone { stroke-dasharray:4 6; opacity:.5; }
+  .s-t, .s-c, .s-p, .s-r, .s-z { stroke-width:3.2; fill:none; }
+  .s-t { stroke:var(--t); } .s-c { stroke:var(--c); } .s-p { stroke:var(--p); } .s-r { stroke:var(--r); } .s-z { stroke:var(--z); }
+  .f-t { fill:var(--t); } .f-c { fill:var(--c); } .f-p { fill:var(--p); } .f-r { fill:var(--r); } .f-z { fill:var(--z); }
+  .tx-t, .tx-c, .tx-p, .tx-r, .tx-z { font-size:12px; font-weight:600; }
+  .tx-t { fill:var(--t); } .tx-c { fill:var(--c); } .tx-p { fill:var(--p); } .tx-r { fill:var(--r); } .tx-z { fill:var(--z); }
+  .jt { fill:var(--accent); } .jl { font-size:11px; font-weight:700; fill:#1b1600; }
+  .tc-check { display:flex; gap:8px; align-items:center; font-size:13px; margin:10px 0 6px; }
+  .tc-table summary { cursor:pointer; font-size:13px; padding:4px 0; }
+  .tc-table table { width:100%; border-collapse:collapse; font-size:12px; margin-top:4px; }
+  .tc-table th, .tc-table td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); }
+  .tc-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .tc-table tr.rx td { color:var(--muted); }
+  .pill { font-size:11px; padding:2px 7px; border-radius:999px; font-weight:600; }
+  .pill.t { background:rgba(79,141,240,.2); color:var(--t); } .pill.c { background:rgba(240,99,79,.2); color:var(--c); } .pill.z { background:rgba(160,168,178,.2); color:var(--z); }
+  .tc-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11px; color:var(--muted); margin-top:8px; }
+  .tc-legend span { display:flex; align-items:center; gap:5px; }
+  .sw { width:14px; height:5px; border-radius:3px; display:inline-block; }
+  .sw.t { background:var(--t); } .sw.c { background:var(--c); } .sw.z { background:var(--z); } .sw.p { background:var(--p); } .sw.r { background:var(--r); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .err { position:fixed; inset:0; z-index:30; display:none; place-items:center; background:#12161c; color:var(--ink); padding:24px; text-align:center; font-size:15px; line-height:1.5; }
+  .err.show { display:grid; }
+</style>
+</head>
+<body>
+  <div class="hud top">
+    <div class="brand"><b>BSA Lab · Warren truss</b>Unit I · Method of joints</div>
+    <div class="track" id="track"><i></i><span id="track-txt">Point the camera at the marker</span></div>
+  </div>
+
+  <div class="hud bottom">
+    <div class="panel" id="panel">
+      <div class="ph"><strong>Truss controls</strong><button type="button" id="toggle">Hide</button></div>
+      <div class="tc-body" id="tc-body"></div>
+    </div>
+  </div>
+
+  <div class="err" id="err"><div><b>Camera not available</b><br>Open this page over HTTPS on a phone, allow camera access, and try again.<br>On a laptop or projector, use the desk version of this lab instead.</div></div>
+
+<script>
+(function () {
+  // Marker: the BSA truss marker by default; ?marker=hiro uses the standard AR.js Hiro marker.
+  var useHiro = /[?&]marker=hiro\b/.test(location.search);
+  var markerAttr = useHiro ? 'preset="hiro"' : 'type="pattern" url="truss-marker.patt"';
+
+  var wrap = document.createElement('div');
+  wrap.innerHTML =
+    '<a-scene embedded vr-mode-ui="enabled: false" loading-screen="enabled: false"' +
+    ' renderer="logarithmicDepthBuffer: true; precision: medium; antialias: true; colorManagement: true"' +
+    ' arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono; patternRatio: 0.5;">' +
+    '<a-entity light="type: ambient; intensity: 0.75"></a-entity>' +
+    '<a-entity light="type: directional; intensity: 0.7" position="0.5 2 1"></a-entity>' +
+    '<a-marker id="mk" ' + markerAttr + ' smooth="true" smoothCount="8" smoothTolerance="0.01" smoothThreshold="4">' +
+    '<a-entity id="truss" truss-model></a-entity>' +
+    '</a-marker>' +
+    '<a-entity camera></a-entity>' +
+    '</a-scene>';
+
+  var state = { loadNode: 1, grams: 200, dir: 'down', removed: -1, joint: 1, showValues: true };
+  var body = document.getElementById('tc-body');
+  var model = null;
+
+  function refresh() {
+    var res = TrussCore.solve(state);
+    TrussCore.renderPanel(body, res, state);
+    if (model) model.update(res, state);
+  }
+
+  AFRAME.registerComponent('truss-model', {
+    init: function () {
+      model = TrussCore.buildModel(AFRAME.THREE);
+      // 1 marker width = 1 unit. A 300 mm span shows as 1.5 marker widths, standing on the marker.
+      model.root.scale.setScalar(1 / 200);
+      model.root.position.set(0, 0.5, 0);
+      this.el.object3D.add(model.root);
+      refresh();
+    }
+  });
+
+  TrussCore.mountPanel(body, state, refresh);
+  refresh();
+  document.body.appendChild(wrap.firstChild);
+
+  var mk = document.getElementById('mk'), track = document.getElementById('track'), tt = document.getElementById('track-txt');
+  mk.addEventListener('markerFound', function () { track.classList.add('on'); tt.textContent = 'Marker found'; });
+  mk.addEventListener('markerLost', function () { track.classList.remove('on'); tt.textContent = 'Point the camera at the marker'; });
+
+  var panel = document.getElementById('panel'), tg = document.getElementById('toggle');
+  tg.addEventListener('click', function () { var m = panel.classList.toggle('min'); tg.textContent = m ? 'Show' : 'Hide'; });
+
+  window.addEventListener('camera-error', function () { document.getElementById('err').classList.add('show'); });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) {
+    document.getElementById('err').classList.add('show');
+  }
+})();
+</script>
+</body>
+</html>
