@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSA Lab – MGIT</title>
+<style>
+  :root { --bg:#eef1f4; --card:#ffffff; --ink:#1b2129; --muted:#5d6874; --line:#d6dce3; --accent:#e0a400; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#11151a; --card:#181d24; --ink:#e8edf2; --muted:#9aa5b1; --line:#2a323c; --accent:#f2b705; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width:720px; margin:0 auto; padding:32px 16px; }
+  .eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); margin:0 0 6px; }
+  h1 { margin:0 0 6px; font-size:28px; }
+  p.lead { margin:0 0 24px; color:var(--muted); line-height:1.5; }
+  h2 { font-size:15px; margin:24px 0 10px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px; color:inherit; text-decoration:none; }
+  a.card:hover, a.card:focus-visible { border-color:var(--accent); outline:none; }
+  a.card b { display:block; font-size:16px; margin-bottom:3px; }
+  a.card span { font-size:13px; color:var(--muted); line-height:1.45; }
+  footer { margin-top:32px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">CE404PC · Basic Structural Analysis</p>
+  <h1>BSA Lab</h1>
+  <p class="lead">Interactive tools for B.Tech Civil Engineering students. Use them alongside the BSA Lab structural kit.</p>
+
+  <h2>Unit I · Analysis of perfect frames</h2>
+  <a class="card" href="bsa-ar-truss/truss-ar.html">
+    <b>Warren truss in AR (phone)</b>
+    <span>Point your phone camera at the printed marker sheet. Allow camera access when asked.</span>
+  </a>
+  <a class="card" href="bsa-ar-truss/truss-desk.html">
+    <b>Warren truss, 3D desk version</b>
+    <span>For laptops and the classroom projector. Same loads, member forces and free-body diagrams, no camera needed.</span>
+  </a>
+  <a class="card" href="bsa-ar-truss/BSA-AR-marker-sheet.pdf">
+    <b>AR marker sheet (PDF)</b>
+    <span>Print on A4 at 100% scale. The black square should measure 100 mm.</span>
+  </a>
+
+  <footer>
+    Department of Civil Engineering, MGIT, HYDERABAD<br>
+    Prepared by S.Jayaprakash Narayana, Assistant Professor
+  </footer>
+</div>
+</body>
+</html>
